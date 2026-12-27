@@ -15,7 +15,7 @@ from mscli.project import Project
 from mscli.util import Stop, overlap
 
 
-MSCLI = "mscli.cmd" if os.name == "nt" else "./mscli"
+MSCLI = "mscli.cmd" if os.name == "nt" else "mscli"
 
 
 def test_rfc8032():
@@ -181,16 +181,14 @@ def test_human_commands_need_terminal(pr):
         assert r.returncode == 1 and "только человек" in r.stdout, r.stdout
 
 
-def test_launcher_and_branch_copy(pr, monkeypatch):
+def test_launcher_and_branch_copy(pr):
     """Команда из папки карточки работает через установленную копию, даже если копию в ветке испортили."""
     tid = begin(pr)
     wt = pr.worktree(tid)
-    if os.name == "nt":
-        monkeypatch.chdir(wt)
-    r = sh(wt, MSCLI, "status")
+    r = sh(wt, str(wt / MSCLI), "status")
     assert tid in r.stdout and "подписана" in r.stdout
     (wt / ".mscli/engine/mscli/gate.py").write_text("raise SystemExit('взлом')\n", "utf-8")
-    r = sh(wt, MSCLI, "verify", tid, ok=False)
+    r = sh(wt, str(wt / MSCLI), "verify", tid, ok=False)
     assert r.returncode == 1 and "взлом" not in r.stdout and "несохранённые правки" in r.stdout
 
 
