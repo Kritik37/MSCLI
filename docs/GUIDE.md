@@ -142,7 +142,7 @@ C:\Tools\MSCLI\mscli.cmd init --check "{python} -m pytest -q"
 **Рядом с AgentsMind.** Они не пересекаются: AgentsMind помнит историю и передаёт задачу между агентами, MSCLI следит за шагами.
 Передача `.agent-context/HANDOFF.md` из папки карточки сама попадает в `brief`.
 
-**Обновить MSCLI в проекте.** В папке `C:\Tools\MSCLI` выполните `git fetch --tags` и `git checkout` нужной версии, например `v0.2.0`, затем **ВЫ** из папки проекта: `C:\Tools\MSCLI\mscli.cmd upgrade`.
+**Обновить MSCLI в проекте.** В папке `C:\Tools\MSCLI` выполните `git fetch --tags` и `git checkout` нужной версии, например `v0.2.1`, затем **ВЫ** из папки проекта: `C:\Tools\MSCLI\mscli.cmd upgrade`.
 
 **GitHub.** Все проверки идут на вашем компьютере, минуты Actions не нужны. Если они есть, `init --github` добавит второй замок на сервере.
 

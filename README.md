@@ -1,6 +1,6 @@
 # MSCLI
 
-> **0.2.0, бета.** Проверено на Windows и Linux, но ещё не с живыми агентами. Первый запуск сделайте на копии проекта.
+> **0.2.1, бета.** Проверено на Windows и Linux, но ещё не с живыми агентами. Первый запуск сделайте на копии проекта.
 > Проект не связан с Anthropic, OpenAI и Google.
 
 *In English: a gatekeeper for coding agents (Claude Code, Codex, Antigravity). Every task goes from a plan to the main branch step
@@ -39,14 +39,15 @@ The interface and documentation are in Russian.*
 Один раз на компьютер:
 
 ```powershell
-git clone --branch v0.2.0 https://github.com/Kritik37/MSCLI.git C:\Tools\MSCLI
+git clone --branch v0.2.1 https://github.com/Kritik37/MSCLI.git C:\Tools\MSCLI
 ```
 
 На Linux: та же команда с путём `~/mscli`, дальше `python3 ~/mscli` вместо `mscli.cmd`.
 
 На каждый проект:
 
-1. Дважды щёлкните `C:\Tools\MSCLI\mscli.cmd` и вставьте путь к папке проекта, новой или уже с кодом.
+1. Дважды щёлкните `C:\Tools\MSCLI\mscli.cmd` и введите папку проекта, новую или уже с кодом: полный путь или просто название,
+   тогда папка появится в `C:\Projects`.
 2. Ответьте на вопросы: вид проекта, что он делает, для кого, когда готов. Инструменты уже отмечены, достаточно Enter.
 3. Придумайте кодовую фразу. Ею вы подписываете, агенту её не говорите.
 

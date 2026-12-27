@@ -163,3 +163,60 @@ def test_no_command_without_terminal(pr):
 def test_empty_request(pr):
     with pytest.raises(Stop):
         flow.new(pr, "  ")
+
+
+# --- выбор папки: MSCLI не должен настроить сам себя --------------------------------
+
+@pytest.fixture
+def tool(tmp_path, monkeypatch):
+    """Исходники MSCLI в своём git, запуск двойным щелчком из их папки."""
+    own = make_raw(tmp_path / "MSCLI")
+    monkeypatch.setattr(install, "tool_dir", lambda: own)
+    monkeypatch.setattr(menu, "projects_dir", lambda: tmp_path / "Projects")
+    monkeypatch.setattr(menu, "screen", lambda pr: None)
+    monkeypatch.chdir(own)
+    return own
+
+
+def test_short_name_goes_to_projects_folder(desk, tool, tmp_path):
+    """Введено одно название: раньше настраивалась папка самого MSCLI."""
+    before = sh(tool, "git", "rev-parse", "HEAD").stdout
+    desk[1].extend(["Project 2", "", "1", *WORDS, "0"])
+    menu.open_any()
+    assert not desk[1] and (tmp_path / "Projects/Project 2/.mscli/policy.json").exists()
+    assert sh(tool, "git", "rev-parse", "HEAD").stdout == before
+    assert sh(tool, "git", "status", "--porcelain").stdout == "" and not (tool / ".git/mscli").exists()
+
+
+def test_tool_folder_is_refused(desk, tool, tmp_path):
+    for text in (str(tool), str(tool / "внутри"), f'"{tool}"', str(tmp_path / "Projects/../MSCLI/x")):
+        desk[1].append(text)
+        with pytest.raises(Stop, match="самого MSCLI"):
+            menu.open_any()
+    for folder in (tool, tool / "src"):
+        with pytest.raises(Stop, match="самого MSCLI"):
+            install.init(folder, phrase=PHRASE)
+        with pytest.raises(Stop, match="самого MSCLI"):
+            menu.wizard(folder)
+    assert not (tool / "внутри").exists() and sh(tool, "git", "status", "--porcelain").stdout == ""
+
+
+def test_empty_answer_and_refusal_create_nothing(desk, tool, tmp_path):
+    for answers in ([""], ["новый", "н"]):
+        desk[1].extend(answers)
+        with pytest.raises(Stop):
+            menu.open_any()
+    assert not (tmp_path / "Projects").exists()
+
+
+def test_folder_inside_another_project_is_asked_about(desk, raw):
+    desk[1].append("")
+    with pytest.raises(Stop, match="внутри чужого проекта"):
+        menu.wizard(raw / "src")
+    assert not (raw / ".mscli").exists()
+
+
+def test_tool_dir_only_for_sources(monkeypatch, tmp_path):
+    assert (install.tool_dir() / "src/mscli/install.py").exists()
+    monkeypatch.setattr(install, "package_dir", lambda: tmp_path / ".mscli/engine/mscli")
+    assert install.tool_dir() is None

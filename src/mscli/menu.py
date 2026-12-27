@@ -180,13 +180,35 @@ def connect() -> None:
         print("  Эти работают с ключами, их подключите сами: " + "; ".join(by_hand))
 
 
+def projects_dir() -> Path:
+    """Где создавать проект, если человек ввёл одно название без пути."""
+    return Path(os.environ.get("SystemDrive", "C:") + "\\Projects") if os.name == "nt" else Path.home() / "Projects"
+
+
+def target(text: str) -> Path:
+    """Папка проекта по ответу человека. Одно название это папка в общем месте, а не там, откуда запущен MSCLI."""
+    text = text.strip().strip("\"'").strip()
+    if not text:
+        raise Stop("папка проекта не названа", "запустите mscli снова и введите путь или название")
+    folder = Path(text).expanduser()
+    folder = Path(os.path.abspath(folder if folder.is_absolute() else projects_dir() / folder))
+    inst.not_tool(folder)
+    if not folder.exists() and not yes(f"Создать новую папку {folder}?"):
+        raise Stop("папка не создана", "запустите mscli снова и введите полный путь")
+    return folder
+
+
 def wizard(folder: Path) -> Project:
     human()
     started = time.time()
-    folder.mkdir(parents=True, exist_ok=True)
     root = folder.resolve()
+    inst.not_tool(root)
+    root.mkdir(parents=True, exist_ok=True)
     if git_ok(root, "rev-parse", "--git-dir"):
-        root = Path(git(root, "rev-parse", "--show-toplevel").strip()).resolve()
+        top = Path(git(root, "rev-parse", "--show-toplevel").strip()).resolve()
+        if top != root and not yes(f"Папка {root} лежит внутри проекта {top}. Настроить весь этот проект?", default=False):
+            raise Stop("папка внутри чужого проекта git", "выберите для своего проекта отдельную папку")
+        root = top
     else:
         git(root, "init", "-q", "-b", "main")
     print(f"\nНастраиваю проект в папке {root}\nОтвечайте коротко, это потом можно поправить.\n")
@@ -364,11 +386,9 @@ def open_any() -> None:
     """Запуск без команды: проект уже настроен, настроен на другом компьютере или его ещё нет."""
     human()
     here = Path.cwd()
-    own = inst.package_dir().parents[1]
-    if here.resolve() == own.resolve():
-        here = Path(ask("Папка проекта (новую создам)").strip('" ') or ".").expanduser()
-        if here.resolve() == own.resolve():
-            raise Stop("это папка самого MSCLI", "укажите папку своего проекта, например C:\\Projects\\Расчёт")
+    own = inst.tool_dir()
+    if own and own in (here.resolve(), *here.resolve().parents):
+        here = target(ask(f"Папка проекта: полный путь или название (тогда создам в {projects_dir()})"))
         here.mkdir(parents=True, exist_ok=True)
     common = find_common_dir(here)
     if common and (common / "mscli" / "config.json").exists():

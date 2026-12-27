@@ -33,6 +33,19 @@ def package_dir() -> Path:
     return Path(__file__).resolve().parent
 
 
+def tool_dir() -> Path | None:
+    """Папка самого MSCLI, если он запущен из своих исходников, а не из копии внутри проекта."""
+    src = package_dir().parent
+    return src.parent if src.name == "src" else None
+
+
+def not_tool(root: Path) -> None:
+    """MSCLI не настраивает сам себя: иначе вместо проекта он испортит свою папку."""
+    own = tool_dir()
+    if own and own in (root, *root.parents):
+        raise Stop("это папка самого MSCLI", "укажите полный путь к папке своего проекта, например C:\\Projects\\Расчёт")
+
+
 # --- на этом компьютере -------------------------------------------------------------
 
 def copy_engine(target: Path) -> None:
@@ -312,6 +325,7 @@ def init(folder, main: str = "", checks: list[str] | None = None, phrase: str | 
          github=False, prepare=None) -> Project:
     """prepare(root, policy): дописать файлы проекта до первой подписи, вернуть их список."""
     root = Path(folder).resolve()
+    not_tool(root)
     if phrase is None:
         human()
     if not git_ok(root, "rev-parse", "--git-dir"):
