@@ -1,0 +1,19 @@
+# Второй замок на сервере. Работает, если у аккаунта есть минуты GitHub Actions.
+# Установку зависимостей проекта допишите перед последним шагом.
+name: mscli
+on:
+  push:
+    branches: ["{{MAIN}}", "task/**"]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python .mscli/engine ci --branch "${{ github.head_ref || github.ref_name }}"

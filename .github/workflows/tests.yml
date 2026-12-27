@@ -1,0 +1,21 @@
+name: tests
+on:
+  workflow_dispatch:  # запуск вручную, чтобы не тратить минуты
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install pytest pytest-xdist
+      - run: python -m pytest -q -n 4
+        env:
+          PYTHONUTF8: "1"

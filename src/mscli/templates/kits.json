@@ -1,0 +1,17 @@
+{
+  "types": [
+    {"id": "calc", "title": "Расчёты, таблицы, документы", "tools": ["context7"], "python": true,
+     "ready": ["Excel и CSV: openpyxl, pandas", "Word и PDF: python-docx, pypdf", "Экран без вёрстки: Streamlit", "Хранение: файл SQLite, сервер не нужен"]},
+    {"id": "web", "title": "Сайт или сервис с экраном", "tools": ["context7", "playwright"], "python": true,
+     "ready": ["Вход, база и админка готовые: Django", "Только API: FastAPI", "Хранение: SQLite, позже PostgreSQL", "Проверка экрана: Playwright"]},
+    {"id": "bot", "title": "Бот в Telegram", "tools": ["context7"], "python": true,
+     "ready": ["Бот: aiogram", "Хранение: SQLite", "Расписание: APScheduler"]},
+    {"id": "search", "title": "Поиск по документам, помощник с ИИ", "tools": ["context7"], "python": true,
+     "ready": ["Поиск по смыслу: Qdrant", "Разбор PDF и Word: Docling", "Модели на своём компьютере: Ollama", "Связь с агентами: MCP Python SDK"]},
+    {"id": "other", "title": "Другое", "tools": ["context7"], "python": false, "ready": []}
+  ],
+  "tools": {
+    "context7": {"title": "Context7", "why": "свежая документация библиотек вместо выдуманных функций", "url": "https://mcp.context7.com/mcp", "note": "названия библиотек и вопросы агента уходят на сервер Context7"},
+    "playwright": {"title": "Playwright", "why": "агент сам открывает страницу и проверяет экран", "npx": ["-y", "@playwright/mcp@latest"], "note": "нужен Node.js 20 или новее"}
+  }
+}
