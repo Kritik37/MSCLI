@@ -7,13 +7,18 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 
 import pytest
 from conftest import REPORT, sh
 
-pty = pytest.importorskip("pty")
+if os.name == "nt":
+    winpty = pytest.importorskip("winpty")  # пакет pywinpty: настоящий терминал Windows
+else:
+    pty = pytest.importorskip("pty")
 PHRASE = "лось чайник метро апрель"
+ANSI = re.compile(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[[0-?]*[ -/]*[@-~]|\x1b[=>]")
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -38,6 +43,8 @@ class Session:
 
     def human(self, *args, entry=None):
         """Человек: настоящий терминал, фраза вводится с клавиатуры."""
+        if os.name == "nt":
+            return self._human_windows(args, entry)
         pid, fd = pty.fork()
         if pid == 0:
             os.chdir(self.root)
@@ -56,8 +63,29 @@ class Session:
                 time.sleep(0.2)
                 os.write(fd, (PHRASE + "\n").encode("utf-8"))
                 answered += 1
-        code = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
-        text = out.decode("utf-8", "replace").replace("\r\n", "\n")
+        return self._answered(args, out.decode("utf-8", "replace"), os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))
+
+    def _human_windows(self, args, entry):
+        p = winpty.PtyProcess.spawn([sys.executable, entry or os.path.join(str(self.root), ".mscli", "engine"), *args],
+                                    cwd=str(self.root), dimensions=(60, 250))
+        killer = threading.Timer(300, p.terminate, [True])
+        killer.start()
+        out, answered = "", 0
+        while True:
+            try:
+                out += p.read(65536)
+            except EOFError:
+                break
+            asked = len(re.findall("(?:Кодовая фраза[^\n]*?|Ещё раз): ?", ANSI.sub("", out)))
+            while answered < asked:
+                time.sleep(0.5)
+                p.write(PHRASE + "\r")
+                answered += 1
+        killer.cancel()
+        return self._answered(args, ANSI.sub("", out), p.wait())
+
+    def _answered(self, args, text, code):
+        text = text.replace("\r\n", "\n")
         assert PHRASE not in text, "фраза видна на экране"
         self._keep("ЧЕЛОВЕК", args, text, code)
         assert code == 0, text

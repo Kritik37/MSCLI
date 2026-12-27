@@ -355,7 +355,7 @@ def screen(pr: Project) -> None:
                     print(("  есть  " if ok else "  НЕТ   ") + text)
             elif got == "5":
                 _open(pr.root / "docs" / "PROJECT.md")
-                print("Инструкция: https://github.com/Kritik35/MSCLI/blob/main/docs/GUIDE.md")
+                print("Инструкция: https://github.com/Kritik37/MSCLI/blob/main/docs/GUIDE.md")
         except Stop as e:
             print(f"\n{e}")
 

@@ -1,5 +1,12 @@
 # MSCLI
 
+> **0.2.0, бета.** Проверено на Windows и Linux, но ещё не с живыми агентами. Первый запуск сделайте на копии проекта.
+> Проект не связан с Anthropic, OpenAI и Google.
+
+*In English: a gatekeeper for coding agents (Claude Code, Codex, Antigravity). Every task goes from a plan to the main branch step
+by step; skipped steps are stopped by exit codes, git hooks and a signature only the human can make. Pure Python, no packages.
+The interface and documentation are in Russian.*
+
 Быстрая настройка проекта под ИИ-агентов и один экран, с которого вы ими управляете. За несколько ответов проект получает правила,
 паспорт, проверки, навык и MCP сразу для Claude Code, Codex и Antigravity. Команды и настройки помнить не нужно.
 
@@ -32,8 +39,10 @@
 Один раз на компьютер:
 
 ```powershell
-git clone https://github.com/Kritik35/MSCLI.git C:\Tools\MSCLI
+git clone --branch v0.2.0 https://github.com/Kritik37/MSCLI.git C:\Tools\MSCLI
 ```
+
+На Linux: та же команда с путём `~/mscli`, дальше `python3 ~/mscli` вместо `mscli.cmd`.
 
 На каждый проект:
 
@@ -67,12 +76,13 @@ git clone https://github.com/Kritik35/MSCLI.git C:\Tools\MSCLI
 
 ## Проверено и не проверено
 
-Проверено 23.12.2026: полный набор тестов на Linux, весь путь на пробном проекте. С Windows-версиями Python 3.12 и git
-под эмулятором Wine прошли те же тесты, вместе с мастером и экраном, кроме двух: полный путь с вводом фразы в терминал там не запускается, а вызов ваших старых
-хуков не проверить, потому что оболочку `sh` заменял посредник.
+Проверено 27.12.2026: полный набор тестов на Windows и Linux, Python 3.10 и 3.13, и весь путь пробного проекта с вводом
+фразы в настоящий терминал, тоже на обеих системах.
 
-Не проверено: настоящая Windows, живые Claude Code, Codex и Antigravity (форматы их хуков взяты из документации), отзыв от живой модели.
+Не проверено: живые Claude Code, Codex и Antigravity (форматы их хуков взяты из документации), отзыв от живой модели.
 Поэтому первый запуск сделайте на копии проекта и посмотрите `.\mscli doctor`.
+
+На Windows шаг карточки занимает несколько секунд: MSCLI много раз запускает git, а антивирус проверяет каждый запуск.
 
 ## Чего нет
 
@@ -82,3 +92,5 @@ git clone https://github.com/Kritik35/MSCLI.git C:\Tools\MSCLI
 - **Общей очереди между двумя ноутбуками.** Замки действуют на одном компьютере. Между компьютерами передавайте ветки через GitHub.
 - **Защиты кнопки Merge на GitHub.** Слитое кнопкой не попадёт к вам через `git pull`, пока вы это не примете: `mscli pack --adopt`.
 - **Выкатки на сервер, нагрузочных тестов, копий базы.** Причины в [EVIDENCE.md](docs/EVIDENCE.md).
+
+Что изменилось в версиях: [CHANGELOG.md](CHANGELOG.md). Лицензия: [MIT](LICENSE).

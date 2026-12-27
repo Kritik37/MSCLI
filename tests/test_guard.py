@@ -121,4 +121,4 @@ def test_configs(pr, tmp_path):
     assert agent_config(pr.home, "codex", once) == once and len(once["hooks"]["PreToolUse"]) == 2
     win = PureWindowsPath(r"C:\Мои проекты\ЛЕС\.git\mscli")
     assert guard_command(win, "codex", True) == r'"C:\Мои проекты\ЛЕС\.git\mscli\guard-codex.cmd"'
-    assert guard_command(PureWindowsPath(r"C:\les\.git\mscli"), "codex", True) == r"C:\les\.git\mscli\guard-codex.cmd"
+    assert guard_command(PureWindowsPath(r"C:\demo\.git\mscli"), "codex", True) == r"C:\demo\.git\mscli\guard-codex.cmd"

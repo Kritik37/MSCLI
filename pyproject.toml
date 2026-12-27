@@ -4,14 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mscli"
-version = "0.1.0"
+version = "0.2.0"
 description = "Пайплайн для работы с ИИ-агентами: пропущенный шаг не пускает дальше"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
+license = { file = "LICENSE" }
+
+[project.urls]
+Homepage = "https://github.com/Kritik37/MSCLI"
 
 [project.optional-dependencies]
-test = ["pytest>=7"]
+test = ["pytest>=7", "pywinpty; os_name == 'nt'"]
 
 [project.scripts]
 mscli = "mscli.cli:main"
